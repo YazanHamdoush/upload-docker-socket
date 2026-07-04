@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # 1. خدمة الـ API (تطبيق الـ Node.js الخاص بك)
+  api:
+    build: .
+    container_name: node_api_container
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=production
+      # رابط الاتصال بـ Mongo داخل الحاوية طبقاً للمحاضرة 30 والمتطلبات
+      - MONGODB_URI=mongodb://mongo:27017/yourdb
+      - PORT=4000
+    depends_on:
+      - mongo
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+
+  # 2. خدمة قاعدة البيانات (MongoDB)
+  mongo:
+    image: mongo:latest
+    container_name: mongodb_container
+    ports:
+      - "27017:27017"
+    # إنشاء Volume اسمي لحفظ البيانات طبقاً لقائمة التحقق
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:
